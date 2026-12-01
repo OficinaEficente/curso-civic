@@ -121,7 +121,7 @@
         </div>
         <div class="price"><small>R$</small> 89</div>
         <p>À vista ou em até 12x no cartão, com juros.</p>
-        <a class="cta" href="https://chk.eduzz.com/E9OGNANQWB" data-eduzz-product-id="3164269">Quero me inscrever</a>
+        <a class="cta" href="https://chk.eduzz.com/E9OGNANQWB" aria-haspopup="dialog" data-enroll data-eduzz-product-id="3164269">Quero me inscrever</a>
         <p class="muted">Pagamento pela Eduzz</p>
       </div>
     </section>
@@ -139,5 +139,55 @@
 
   <footer><div class="container">OFICINA EFICIENTE · ODIRLEI GOBBO</div></footer>
   <div class="mobile"><strong>R$ 89</strong><a class="cta" href="#oferta">Ver treinamento</a></div>
+  <dialog id="enrollment" aria-labelledby="enrollment-title">
+    <button class="modal-close" type="button" aria-label="Fechar formulário">×</button>
+    <h2 id="enrollment-title">Preencha seus dados</h2>
+    <p>Curso de Reparo da Caixa de Direção do Civic</p>
+    <div id="form-host"></div>
+  </dialog>
+  <script>
+    const enrollment = document.querySelector('#enrollment');
+    const enrollmentLink = document.querySelector('[data-enroll]');
+    const formHost = document.querySelector('#form-host');
+    let formRequested = false;
+
+    function loadEnrollmentForm() {
+      if (formRequested) return;
+      formRequested = true;
+
+      const status = document.createElement('p');
+      status.setAttribute('role', 'status');
+      status.textContent = 'Carregando formulário…';
+      const script = document.createElement('script');
+      script.src = 'https://atendeia.riodelaplatamkt.com.br/atendeia-form.js?v=20260925-4';
+      script.dataset.formKey = 'a45569d966b606a12c1d713db4712ab8cb40fda248edef40';
+      script.async = true;
+      script.addEventListener('load', () => status.remove());
+      script.addEventListener('error', () => {
+        formRequested = false;
+        status.textContent = 'Não foi possível carregar o formulário.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'cta';
+        retry.textContent = 'Tentar novamente';
+        retry.addEventListener('click', loadEnrollmentForm, { once: true });
+        formHost.replaceChildren(status, retry);
+      });
+      formHost.replaceChildren(status, script);
+    }
+
+    enrollmentLink.addEventListener('click', event => {
+      if (typeof enrollment.showModal !== 'function') return;
+      event.preventDefault();
+      enrollment.showModal();
+      document.body.classList.add('modal-open');
+      loadEnrollmentForm();
+    });
+    enrollment.querySelector('.modal-close').addEventListener('click', () => enrollment.close());
+    enrollment.addEventListener('close', () => {
+      document.body.classList.remove('modal-open');
+      enrollmentLink.focus();
+    });
+  </script>
 </body>
 </html>
